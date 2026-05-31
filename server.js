@@ -33,18 +33,25 @@ if (!fs.existsSync(uploadDir)) {
 // ── Middleware ─────────────────────────────────────────────────
 app.use(cors({
   origin: process.env.FRONTEND_URL || '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// NOTE:
-// express.json() multipart/form-data parse nahi karta.
-// Multer depotRoutes ke andar /api/depot/apply par lagega.
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Uploaded files serve karo
 app.use('/uploads', express.static(path.join(__dirname, uploadDir)));
+
+// ── Root Route for Render ──────────────────────────────────────
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'NFSA Ration Backend is live',
+    health: '/api/health',
+    server: 'Render'
+  });
+});
 
 // ── Health Check ───────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
@@ -73,7 +80,8 @@ app.use('/api', routes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: 'Route not found'
+    message: 'Route not found',
+    path: req.originalUrl
   });
 });
 
@@ -81,9 +89,12 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 // ── Start Server ───────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n🚀 NFSA Backend → http://localhost:${PORT}`);
+// Render ke liye 0.0.0.0 important hai
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n🚀 NFSA Backend running on port ${PORT}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`\n📋 API Routes:`);
+  console.log(`  GET  /`);
   console.log(`  GET  /api/health`);
   console.log(`  GET  /api/rc/status?card_number=...`);
 
