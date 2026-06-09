@@ -31,19 +31,7 @@ CREATE SEQUENCE SEQ_APP_NUMBER
 GO
 
 
-SELECT depot_id, depot_code, depot_name, mobile, address, status
-FROM depots
-WHERE depot_code = 'DPO000001';
 
-SELECT card_id, card_number, head_name, mobile, depot_id, district_id, status
-FROM ration_cards
-WHERE card_number = 'RC000001';
-
-SELECT member_id, full_name, relation, is_head, is_active
-FROM family_members
-WHERE card_id = (
-    SELECT card_id FROM ration_cards WHERE card_number = 'RC000001'
-);
 
  CREATE SEQUENCE SEQ_DISTRIBUTION_NUMBER
     AS INT
